@@ -4,7 +4,17 @@ Theme: Eurus · Guam · In lavorazione (gid://shopify/OnlineStoreTheme/198084034
 
 ## baseline (2026-12-07)
 
-Perf medians: NOT MEASURED. "Guam perf measure.py" was not attached to the session.
+Label: baseline. URL: https://guam2026.myshopify.com/?preview_theme_id=198084034886, mobile 412x823, CPU 4x, 3 runs.
+
+| run | dom | recalc_ms | recalc_n | layout_ms | script_ms | task_ms |
+|---|---|---|---|---|---|---|
+| 1 | 4440 | 9781 | 148 | 241 | 2134 | 17231 |
+| 2 | 4442 | 10242 | 137 | 234 | 2300 | 16892 |
+| 3 | 4441 | 8491 | 132 | 214 | 1720 | 14723 |
+| **median** | 4441 | **9781** | 137 | **234** | **2134** | **16892** |
+
+Target for prompt 1: recalc_ms median under about 4890.
+Note: the script was run from a copy with executable_path set to the preinstalled Chromium (logic unchanged).
 
 ## Live checksums (MD5, size in bytes), 2026-12-07
 

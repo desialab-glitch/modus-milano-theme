@@ -32,3 +32,10 @@ Note: the script was run from a copy with executable_path set to the preinstalle
 ## Backup
 
 backup-2026-12-07: NOT CREATED yet (see notes in chat).
+
+## Prompt 1, category 3 (2026-12-07)
+
+42 `.shopify-section:has(.guam-study-results)` replaced with `.shopify-section.shopify-section` (same specificity, no Liquid change). `:has(` count 110 -> 68.
+Live checksum guam-epilogue.css after commit: b48b9aa96bb8d8de851b9527777f693d (201770 bytes).
+Check: computed styles of all 30 elements in .guam-study-results identical with old vs new CSS at 390/820/1280 (0 diffs).
+Perf medians: recalc_ms 10686, layout_ms 257, script_ms 2345, task_ms 17510 (within the ~2 s noise of baseline 9781).

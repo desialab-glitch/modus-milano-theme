@@ -166,3 +166,12 @@ Not ours and left as is: the longest task on home (1.5-2 s) is Shopify's Web Pix
 - Limite massimo del guadagno sul ricalcolo stili togliendo TUTTO guam-epilogue.css: home 2492 → 1288 ms, articolo 1234 → 1194 ms (nessun guadagno). Lo split per template toglierebbe solo una parte delle regole, quindi meno di così.
 - Guadagno di rete stimato dallo split: 5–8 KB compressi in meno, circa 30–40 ms a 1.6 Mbps.
 - Ostacoli trovati: tra guam-design-system.css e guam-epilogue.css ci sono 4 blocchi <style> inline e uno script, quindi unirli cambia l'ordine delle regole. Le copie di lavoro di guam-design-system.css, guam-navigation.css e guam-guide.css sono più vecchie di quelle live.
+
+## Prompt 5: chiuso senza divisione del CSS (08/12)
+- Chi ha scelto l'opzione A ("Continua si"): nessuna divisione di guam-epilogue.css. Restano solo le misure di partenza scritte sopra.
+
+## Prompt 6: contrasti (08/12)
+- axe-core 4 (solo color-contrast) a 412 e 1280 su home, collezione corpo, prodotto leggings, articolo guide/braccia, blog guide, pagina la-storia, carrello.
+- Prima: (1) "Offerte" nel menu #FF8300 su #F5F6F2, 2.28:1, su tutte le pagine da desktop e anche nel menu del telefono. (2) Testo del riquadro "Non sai quale scegliere?" (sezione guam_quiz, pagine collezione) #333333 su #073330, 1.09:1, quasi invisibile. Era già così sul tema live. (3) Un nav-link nel mega menu chiuso della home (visibility hidden): falso positivo. Le chip degli articoli e .guam-vantaggi passano già.
+- Fatto (2): in guam-epilogue.css, regola "tutti i testi delle pagine #333333", aggiunto [id$="__guam_quiz"] alle eccezioni dei blocchi verdi. Ora il testo è #F5F6F2 su #073330, 12.68:1. Checksum live f20a252d… → b417e58908c67612c5672684b4e5acf6.
+- In attesa della scelta di Chi: "Offerte" A (testo #073330 con sottolineatura arancione, 12.68:1) o C (etichetta arancione con testo #073330, 5.57:1). Pulsante "Applica" del codice sconto: oggi nessun contorno quando ci si arriva con la tastiera; proposta contorno 2px #073330 staccato di 3px.

@@ -74,3 +74,20 @@ guam-navigation.js now adds `guam-badge-host` to the element that holds the Best
 Theme commit 7b24385f. Live checksums: guam-epilogue.css e6a084b0fd80480ab6d50ce82e97854e, guam-navigation.js ad31ebbc3ce6b48ea7ad1ae6497215d1. Served JS has the class 3x, served CSS 2x.
 Checks: node sets old vs new identical on 13 pages x 390/1280 plus cart drawer, AJAX filter, load more, quick view (34 states). Computed-style diff at 390: 0 differences on the 12 states reached. Without the script (before it runs) the badge positions are unchanged; only the bundle list loses position:relative in that instant, which moves nothing.
 Note: the class is not removed when a badge leaves a parent; today a badge only moves away from a parent that is already relative.
+
+## Prompt 1, step A of the last :has (2026-12-08): marker classes only, no visual change
+
+Theme commit 0c440093 (returned sync_pending, then landed; live checksums = workspace). Classes added, CSS not yet changed:
+- sections/products-bundle.liquid: p before the goal picker gets `guam-goal-prev` (same condition as snippets/guam-goal-picker.liquid).
+- sections/faq.liquid: `.faq-item` gets `:class="{ 'guam-faq-open': isOpen(n) }"`, same Alpine state as the button aria-expanded.
+- sections/slideshow.liquid (2 places): the div that holds the img directly gets `guam-slide-imgbox` (same Liquid condition that prints that img).
+- sections/product-recommendations.liquid (2), sections/recently-viewed.liquid: slides that wrap a product card get `guam-card-slide`.
+- snippets/mobile-main-menu.liquid + sections/mobile-navigation.liquid: the lists that contain the quiz card get `guam-has-quiz` (same conditions as the quiz li).
+- sections/main-search.liquid: grid gets `guam-card-grid` when the results include a product.
+- snippets/guam-article-product.liquid: info box gets `guam-soldout-host` when the product is sold out.
+- assets/guam-layout.js: bottom CTA box left without link gets `guam-mc-empty` (the script moves the link next to the title from 768px).
+- assets/guam-navigation.js: new markHosts() (runs at start, on load and after every DOM change the script already watches): `guam-soldout-host`, `guam-esaurito-host`, `guam-footer-copy`, `guam-atc-row`.
+Not edited because their workspace copy is older than live: footer, image-with-text, main-collection-product-grid, product-template (handled with JS or an exact CSS selector instead).
+Check: old :has vs new class, element by element, 17 pages x 390/1280: 12/12 identical. Also identical after FAQ clicks, AJAX filter, load more, mobile menu open.
+Live checksums: guam-layout.js dea0a0a4…, guam-navigation.js ff51ec32…, faq 2ee05dc2…, main-search d39cf58d…, mobile-navigation 5599f179…, products-bundle a9eab9fe…, mobile-main-menu d7de74ad…, product-recommendations 112c23fb…, recently-viewed 265d7554…, slideshow 6f77154d…, guam-article-product 32c28a4e….
+Batch 1 CSS-only (12 rules) computed-style test at 390: 17 states, 0 differences (run stopped there to test both batches together).

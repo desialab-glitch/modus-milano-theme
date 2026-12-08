@@ -157,3 +157,12 @@ Not ours and left as is: the longest task on home (1.5-2 s) is Shopify's Web Pix
 - Checksum live 97a93bfc… → 48d4c1c727aec117d23091e69b87ec04 (uguale al file salvato).
 - CLS (Moto G4, 4x CPU, 412 px): fango-braccia circa 0.46 → 0.0163 (4 run uguali); formula-tradizionale 0.0072 (3 run).
 - Geometria dopo il caricamento identica al tema live a 390 e 1280 (rail mobile y522 h64; rail desktop y170 h516 scrollTop 120, già così prima). Screenshot 390/820/1280 controllati.
+
+## Prompt 5: misure di partenza (08/12), nessuna modifica al tema
+- Rete 4G lenta (150 ms, 1.6 Mbps), Moto G4, CPU 4x, 3 run, mediane. FCP / fine dell'ultimo CSS bloccante / KB bloccanti (compressi):
+  - home 1820 / 1628 / 54; collezione 1776 / 1628 / 54; prodotto 1888 / 1750 / 54; pagina la-storia 1840 / 1700 / 58; articolo guide/braccia 1956 / 1757 / 54; carrello 1592 / 1456 / 54.
+  - CSS bloccanti: theme.css 22k, guam-epilogue.css 16k, guam-design-system.css 11k, guam-navigation.css 3k, accelerated-checkout (Shopify) 2k. guam-guide.css in più sulle pagine.
+- Copertura (byte usati / totali, testo non compresso): guam-epilogue 26–80k su 164k a seconda della pagina; guam-design-system 2–25k su 82k. Misura fatta senza interazioni (menu, drawer, hover): i "non usati" includono regole che servono dopo.
+- Limite massimo del guadagno sul ricalcolo stili togliendo TUTTO guam-epilogue.css: home 2492 → 1288 ms, articolo 1234 → 1194 ms (nessun guadagno). Lo split per template toglierebbe solo una parte delle regole, quindi meno di così.
+- Guadagno di rete stimato dallo split: 5–8 KB compressi in meno, circa 30–40 ms a 1.6 Mbps.
+- Ostacoli trovati: tra guam-design-system.css e guam-epilogue.css ci sono 4 blocchi <style> inline e uno script, quindi unirli cambia l'ordine delle regole. Le copie di lavoro di guam-design-system.css, guam-navigation.css e guam-guide.css sono più vecchie di quelle live.

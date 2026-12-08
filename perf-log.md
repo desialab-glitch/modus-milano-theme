@@ -138,3 +138,15 @@ Home, 412 mobile, 4x CPU, no network throttle:
 dataLayer keeps consent default first; gtm.js, gtm.dom, gtm.load replayed after the load.
 Cookie banner: Accept before GTM loads, Accept after GTM loads, Decline: banner closes, consent update reaches GTM (google_tag_data.ics analytics/ad = granted, granted, denied).
 For Teresa: visitors who leave before the first interaction or the 4 seconds are not counted in GTM based analytics.
+
+## Prompt 2 (2026-12-08): forced reflow in our scripts
+Trace (devtools.timeline + stack), home, 412 mobile, 4x CPU. Forced style/layout by script, before: guam-navigation.js 858 ms in 53 forced recalcs (markSoldOut ~700 ms x41, fixBundleBadges ~115 ms x6, alignPrices ~36 ms), Shopify Web Pixels sandbox (/cdn/wpm/b517...js) ~530 ms, guam-bundle-ux.js 158 ms (1 recalc that the browser would do anyway: not changed).
+Change, assets/guam-navigation.js (theme commit 14a48656, live d27d8258304c1126a3dc624128cdfd89):
+- markSoldOut: innerText (forces style) was read on EVERY button, interleaved with writes. Now buttons whose textContent does not contain "esaurito" and that are not already marked are skipped without measuring (result could not change), then all reads, then all writes. Same result.
+- fixBundleBadges: getComputedStyle per badge interleaved with DOM moves -> all reads first, then all writes.
+- window resize -> measureHeader now passive + once per animation frame.
+Same behaviour verified: .guam-soldout buttons (with dot), the -host classes and the moved bundle badges are identical before/after on 11 pages x 2 widths (22 snapshots, 0 differences). Mega menu, mobile menu open/close, cart drawer, search overlay, sticky header checked with screenshots at 390/820/1280, no JS errors.
+After (3 traces): guam-navigation.js forced 471 / 361 / 362 ms (x14-18; what remains is one recalc per call, which the browser needs anyway). Total forced script reflow 1630 -> 1148 / 1012 / 1542 ms (the rest is mostly the Shopify Web Pixels sandbox, not theme).
+Long tasks with guam-navigation.js: before 275, 306, 260 (inside 696) ms; after 116-189 ms.
+Official measure (3 runs, median; also includes prompt 3 and 4): recalc 2631 -> 2333 ms, layout 145 -> 132, script 1917 -> 1751, task 8615 -> 7801 (baseline at start of the day: recalc 9781, task 16892).
+Not ours and left as is: the longest task on home (1.5-2 s) is Shopify's Web Pixels Manager sandbox (/cdn/wpm/), i.e. the pixels installed in Settings > Customer events / apps; vendors.js (Eurus/Alpine) ~300-370 ms.

@@ -237,3 +237,8 @@ Checksum live aggiornati:
 - snippets/card-product-bundle.liquid 1042666ca09954178f9abbd76c0ae798 (nuovo nella lista)
 
 Non risolvibile dal tema: banner cookie come LCP sulle collezioni (è il banner di Shopify, impostazione del negozio); costo dei Web Pixels (app del negozio, serve il sì di Chi); copie vecchie nel workspace (non si possono aggiornare né cancellare, innocue finché si legge prima il live).
+
+## Hover hero e caroselli (08/12 notte)
+- CTA: Chi segnalava un "pasticcio". Confronto tema bozza contro live (199477068102, copiato il 07/12 prima delle modifiche): 6 pagine a 1280/390/1920, a riposo e in hover, identici al pixel. Il problema è che ci sono 15 stili diversi di CTA (angoli 0/8/12, testo #073330 o #333333, altezza 44/46/50). Modello indicato da Chi: "Mostrami i trattamenti" (guam_soluzione), angoli 12px (--guam-radius), #FF8300, testo #073330, 44px, padding 12/24, Epilogue 14/500. Uniformare tutti: in attesa del sì di Chi.
+- Hero: tolto l'hover di "Scopri i Fanghi d'Alga" e "Fai il quiz" (restano come a riposo; Chi darà i nuovi hover). Riga 467 di guam-epilogue.css sostituita con un blocco commentato. Verificato rest = hover a 1920/820/600, focus da tastiera invariato. guam-epilogue.css e3d83539cad7615b1e8b8932c710ef83.
+- Caroselli: lo swipe col dito (390, touch reale via CDP) e il trascinamento col mouse funzionavano già, su bozza e live. Mancava lo scorrimento orizzontale del trackpad (anche sul live). Aggiunto in guam-navigation.js: un gesto = una slide, rotella verticale invariata, la pagina non scorre durante il gesto, slider foto nelle card esclusi, listener agganciato solo al passaggio del mouse. guam-navigation.js 53e2fe4aafbef726b27627a15a54a031.

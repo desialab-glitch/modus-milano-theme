@@ -54,3 +54,11 @@ Equivalence: computed styles of all elements, 16 pages/states x 390/820/1280 = 4
 Perf medians: recalc 10052, layout 238, script 2055, task 17416 (no change: these were not the costly ones).
 Diagnosis: current CSS recalc 8852 ms vs same CSS with ALL remaining :has removed 2715 ms -> the remaining 47 hold the cost. Bisecting by group.
 Badge (`.card-product :has(>.guam-badge)`, `.x-container-products-bundle :has(>.guam-badge)`): parent is set by guam-navigation.js (moves the badge) -> fix in JS, pending.
+
+## Prompt 1, category 1 (2026-12-08)
+
+layout/theme.liquid: new `guam_html_flags` (Liquid, from content_for_layout) adds `guam-has-page-hero` / `guam-has-page-content` on <html>. Live checksum 68caf13e9496da74b204005df69a74c0.
+Flags checked against the old :has on 38 URLs (all pages, products of several templates, collections, blog, article, cart, search, 404, policy): 0 mismatches.
+guam-epilogue.css: 6 `html:has(...)` -> `html.guam-has-page-hero:not(#_)` / `html.guam-has-page-content:not(#_)` (same specificity 1,1,1). `:has(` 47 -> 41. Commit dd4f6d57, live checksum 7652afb82281f96809b29bd5646cb859.
+Equivalence: 0 diffs in all states x 3 widths. Served CSS identical to tested.
+Perf medians: recalc_ms 5314 (baseline 9781, -46%), layout_ms 174, script_ms 1740, task_ms 10919 (baseline 16892). Note: DOM 4485 vs 4441, recalc_n 174 vs 137 (content changed in the meantime?).

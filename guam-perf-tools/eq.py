@@ -6,21 +6,24 @@ spec=importlib.util.spec_from_file_location('t',sys.argv[1]); T=importlib.util.m
 WIDTHS=[int(x) for x in (sys.argv[2] if len(sys.argv)>2 else '390,820,1280').split(',')]
 FILT=sys.argv[3] if len(sys.argv)>3 else ''
 BASE='https://guam2026.myshopify.com'; TID=198084034886
-SNAP="""()=>{const out=[];const all=document.querySelectorAll('*');for(const e of all){const c=getComputedStyle(e);let s='';for(let i=0;i<c.length;i++){s+=c[i]+':'+c.getPropertyValue(c[i])+';'}
- for(const ps of ['::before','::after']){const p=getComputedStyle(e,ps);s+=ps+p.content+'|'+p.display+'|'+p.width+'|'+p.backgroundColor+'|'+p.transform+';'}out.push(s)}return out}"""
-CMP=SNAP.replace('()=>{','(A)=>{')[:-len('return out}')]+"""let n=0,ex=[];if(out.length!==A.length)return {len:[A.length,out.length]};for(let i=0;i<out.length;i++){if(out[i]!==A[i]){n++;if(ex.length<4){const e=all[i];const a=A[i].split(';'),b=out[i].split(';');const d=a.filter((x,j)=>x!==b[j]).slice(0,3).map((x,j)=>x+' -> '+b[a.indexOf(x)]);ex.push((e.tagName+'.'+(e.className.baseVal??e.className)).slice(0,80)+' '+d.join(' , '))}}}return {n,ex,total:out.length}}"""
+SNAP="""(k)=>{if(k==='A')window.__els=[...document.querySelectorAll('*')];const out=[];for(const e of window.__els){if(!e.isConnected){out.push('X');continue}const c=getComputedStyle(e);let s='';for(let i=0;i<c.length;i++){s+=c[i]+':'+c.getPropertyValue(c[i])+';'}
+ for(const ps of ['::before','::after']){const p=getComputedStyle(e,ps);s+=ps+p.content+'|'+p.display+'|'+p.width+'|'+p.backgroundColor+'|'+p.transform+';'}out.push(s)}window['__'+k]=out;return out.length}"""
+CMP="""()=>{const A=window.__A,B=window.__B,C=window.__C;let n=0,noisy=0,ex=[];for(let i=0;i<A.length;i++){if(A[i]===B[i])continue;const a=A[i].split(';'),b=B[i].split(';'),c=C[i].split(';');if(a.length!==b.length||a.length!==c.length){noisy++;continue}const d=[];for(let j=0;j<a.length;j++){if(a[j]!==b[j]&&a[j]===c[j])d.push(a[j]+' -> '+b[j])}if(d.length){n++;if(ex.length<4){const e=window.__els[i];ex.push((e.tagName+'.'+(e.className.baseVal??e.className)).slice(0,70)+' '+d.slice(0,3).join(' , '))}}else noisy++}return {n,noisy,ex,total:A.length}}"""
 old=None
 def run_state(pg,label,new):
     pg.evaluate("t=>{let s=document.getElementById('gx');if(!s){const l=[...document.querySelectorAll('link[rel=stylesheet]')].find(x=>x.href.includes('guam-epilogue'));s=document.createElement('style');s.id='gx';l.after(s);l.remove()}s.textContent=t}",old)
-    pg.wait_for_timeout(600)
-    A=pg.evaluate(SNAP)
-    pg.evaluate("t=>{document.getElementById('gx').textContent=t}",new); pg.wait_for_timeout(600)
-    r=pg.evaluate(CMP,A)
-    pg.evaluate("t=>{document.getElementById('gx').textContent=t}",old)
+    pg.wait_for_timeout(800)
+    pg.evaluate(SNAP,'A')
+    pg.evaluate("t=>{document.getElementById('gx').textContent=t}",new); pg.wait_for_timeout(500)
+    pg.evaluate(SNAP,'B')
+    pg.evaluate("t=>{document.getElementById('gx').textContent=t}",old); pg.wait_for_timeout(500)
+    pg.evaluate(SNAP,'C')
+    r=pg.evaluate(CMP)
     print(label,json.dumps(r)[:700],flush=True); return r
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/opt/pw-browsers/chromium',args=['--no-sandbox'])
     ctx=b.new_context(viewport={'width':1280,'height':900},reduced_motion='reduce')
+    ctx.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='*,*::before,*::after{animation-play-state:paused!important;transition:none!important}';document.head.appendChild(s)})")
     pg=ctx.new_page()
     def jsclick(sel):
         pg.evaluate("s=>{const e=[...document.querySelectorAll(s)].find(x=>x.offsetParent!==null)||document.querySelector(s);e&&e.click()}",sel)

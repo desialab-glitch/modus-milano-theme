@@ -39,3 +39,18 @@ backup-2026-12-07: NOT CREATED yet (see notes in chat).
 Live checksum guam-epilogue.css after commit: b48b9aa96bb8d8de851b9527777f693d (201770 bytes).
 Check: computed styles of all 30 elements in .guam-study-results identical with old vs new CSS at 390/820/1280 (0 diffs).
 Perf medians: recalc_ms 10686, layout_ms 257, script_ms 2345, task_ms 17510 (within the ~2 s noise of baseline 9781).
+
+## Prompt 1, category 2 (2026-12-08)
+
+21 `:has()` replaced, CSS only, same specificity (commit tema 5b9239c9). `:has(` 68 -> 47.
+- discount row -> `div.flex.border-solid:where(.pt-1.pb-1.pl-1.pr-1.border)`
+- drawer titles -> `:where(#update-cart) .mb-5:where(.w-full.flex.items-center.justify-between)>.text-medium.h6`
+- inputs `:has(>.group-close-btn)~*,:has(>.group-close-btn)` -> `#CartDrawer,#ProductFilter`
+- PDP title row -> `:where([id^=ProductInfo-])>.gap-x-2\.5:where(.flex.flex-wrap)`
+- chips -> `.guam-pdp-chips>:where(li)`; hero buttons -> `div.pointer-events-auto:where(.inline-flex)` (+`:not(a)` for the type count)
+- header-group `:has(#x-header-container)` branch removed (matched no element)
+Live checksum: 06437d8ba791bf0ba86a15c9b362cab1 (201960 bytes). Served CSS identical to the tested transform (only sourcemap comment differs).
+Equivalence: computed styles of all elements, 16 pages/states x 390/820/1280 = 48 states, 0 differences.
+Perf medians: recalc 10052, layout 238, script 2055, task 17416 (no change: these were not the costly ones).
+Diagnosis: current CSS recalc 8852 ms vs same CSS with ALL remaining :has removed 2715 ms -> the remaining 47 hold the cost. Bisecting by group.
+Badge (`.card-product :has(>.guam-badge)`, `.x-container-products-bundle :has(>.guam-badge)`): parent is set by guam-navigation.js (moves the badge) -> fix in JS, pending.

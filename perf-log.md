@@ -108,6 +108,23 @@ Perf, interleaved, same page today (recalc_ms, 1 run each, 5 pairs): CSS after c
 Official 3 runs: recalc_ms 2631 (baseline 9781, -73%, target < 4890 met), layout_ms 145, script_ms 1917, task_ms 8615 (baseline 16892, -49%).
 
 ## Prompt 1, final check (2026-12-08)
-Computed styles, CSS after cat3 (live.css, 68 :has) vs final CSS (5 :has), on the current DOM of the working theme. Pages: home (plus cart drawer, search, mobile menu and submenu, megamenu hover), every page handle (17), product templates default/fanghi/fanghi-fir/leggings-girovita/tourmaline, sold-out and bundle products, 20 collections incl. /collections/all and list-collections, cart, search, blog and article, 404, /password (store not locked: shows home). Widths 390, 820, 1280.
-Result: 158 states, 0 differences. /account/login is out of scope: it redirects to Shopify new customer accounts (not theme).
-None of the replaced selectors carries :hover, :focus or :active, so hover and focus rules are unchanged.
+Computed styles of every element, ORIGINAL CSS (110 :has, read from the live theme) vs final CSS (5 :has), on the current DOM of the working theme, after scrolling to the bottom (lazy sections loaded). 58 URLs at 390, 820 and 1280 (218 states): home plus cart drawer, search, mobile menu, submenu and megamenu; all 17 page handles plus 3 page demo views; product templates default, fanghi, fanghi-fir, leggings-girovita, tourmaline and 12 demo views via ?view=; 2 products with 0 inventory; 20 collections plus the 4 filter layouts via ?view= (above, aside, drawer, dynamic grid); list-collections; cart; search; blog; article; 404.
+Not covered: /password (store not locked, it renders home), /account/* (new customer accounts, not theme), gift_card.
+Result: 0 differences except 4 product demo views (back-in-stock-alert-form, pre-order-product, product-pickup-option, product-with-cross-sell-options): the PDP gap rule `:where([id^=ProductInfo-])>.gap-x-2\.5:where(.flex.flex-wrap)>*` now applies also when the product has no title block (old `:has(>.x-block-product-title)`). Verified as the only cause (restoring the old selector gives 0). No product uses those 4 templates (all 200 products checked). Chi: leave it.
+Hover/focus: only 2 changed selectors carry :hover/:focus (home "Vedi lo studio completo" link; cart discount "Applica" button). Tested hover and focus old vs new at 390/820/1280: identical. Note: the discount button has outline:none on focus (pre-existing), for prompt 6.
+CLS old vs new, 390 mobile, 4x CPU, 3 runs: home 0/0, collection 0.0023/0.0023, products: the gallery jumps 0.3-0.42 in 3 of 6 runs with BOTH CSS (pre-existing, timing dependent), for prompt 2.
+
+## Prompt 3 (2026-12-08): LCP image preload
+Cause: the hero image was already eager + fetchpriority high, but the browser found it late (about 426 KB into the HTML on home; request started together with or after the first stylesheet).
+Change (theme commits a36d08eb + 32801bbd): the first section writes `<!--guam-lcp:<link rel=preload as=image ...>:guam-lcp-->`; layout/theme.liquid copies the first one into <head> right after the viewport meta (byte ~22.8 KB). Same URLs, widths and sizes as the picture; art direction kept with media (max-width:767px)/(min-width:768px). Skipped in the theme editor.
+Files: layout/theme.liquid, sections/slideshow.liquid (first slide when show_hero), sections/guam-page-hero.liquid, sections/guam-guida-apertura.liquid, sections/main-article.liquid (featured image also lazy -> eager + fetchpriority high). Product already had a Shopify preload (media.liquid), unchanged. Collections have no hero image: their LCP is the Shopify cookie banner text (~9 s on slow mobile), not theme.
+Verified: one download of the hero per width (390, 820, 1280), no unused-preload warnings, CLS 0.
+Mobile 412 px, DPR 2.625, 4x CPU, medians of 3 (reqStart = LCP image request start, ms):
+| page | reqStart fast before/after | reqStart slow-4G before/after | LCP slow-4G before/after |
+|---|---|---|---|
+| home | 765 / 616 | 1401 / 710 | 6548 / 4884 |
+| la-storia | 807 / 498 | 1350 / 712 | 7060 / 5728 |
+| guida-bagno-alga | 847 / 524 | 1311 / 702 | 4544 / 2488 |
+| article | 1253 / 676 | 1971 / 778 | 5084 / 2228 |
+| product (unchanged) | 571 / 711 | 1445 / 1336 | 3852 / 3828 |
+Sizes: mobile hero downloads 900w at DPR 2.6-3 (no larger file exists in srcset); fine.

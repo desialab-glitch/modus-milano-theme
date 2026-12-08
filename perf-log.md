@@ -221,3 +221,19 @@ Il punteggio PageSpeed va rifatto da Chi nel suo Chrome dopo la pubblicazione; v
 - Lista dei file cambiati verificata leggendo tutti i file del tema (updatedAt dal 07/12): sono esattamente i 18 file elencati sopra, tutti dell'08/12. Quelli delle 11:38 sono del prompt 1 (classi al posto dei :has, vedi sezione cat4/5). guam-epilogue.css ora ha checksum ee2fd28e0313189c95d6aa44d7f090dc.
 - Prompt 5: ho letto "Continua si" come scelta A; Chi non ha obiettato.
 - "Applica": Chi non vuole il contorno verde; il focus da tastiera resta invisibile (aperto).
+
+## "Fix whats left" (08/12 notte)
+- Applica: focus da tastiera arancione come l'hover (niente contorno verde, come chiesto da Chi). Regola fuori da @media (hover:hover) in guam-epilogue.css.
+- Offerte: arancione fisso; sottolineato su hover e quando sei nella pagina Offerte (flag html guam-on-offerte in theme.liquid).
+- Galleria desktop e tablet: la prima miniatura usciva tagliata al caricamento (scrollTop 120 invece di 0) perché theme.js leggeva l'altezza della colonna quando era ancora 0. Correzione in guam-navigation.js (setter scrollTop che ricalcola con le misure vere); theme.js non toccato perché la copia di lavoro è vecchia. Provato: 1280 e 820 carica a 0, i «click» sulle miniature si comportano come prima, telefono invariato.
+- guam-page-hero.liquid: 11 `#MainContent:has(.guam-page-hero)` sostituiti con `html.guam-has-page-hero #MainContent`. Confronto con il tema live su 7 pagine: nessuna differenza (a parte il colore FAQ già corretto).
+- Home troppo pesante: ogni card del bundle stampava tutto il prodotto in JSON (descrizione, foto, ecc). Ora solo id, titolo, handle, disponibilità, opzioni e varianti, cioè i soli campi letti da guam-bundle-ux.js. Confronto col tema live: campi identici su home, prodotto e collezione. JSON 138 → 16 KB. HTML home 1.362 → 1.249 MB; /collections/corpo 1.670 → 1.549 MB; prodotto leggings 884 → 854 KB. Provato «Aggiungi» nel bundle: si apre "Scegli la taglia", scelta S/M, conferma, il prodotto entra nel bundle; uguale al live, nessun errore JS. Il workspace era vecchio: ricostruito identico al live (5f89bc…) prima della modifica.
+
+Checksum live aggiornati:
+- assets/guam-epilogue.css 2b3c2ee904280259e3c16ffb7c156d15
+- layout/theme.liquid ef4af2894ff08b5c36005cbd351faa94
+- assets/guam-navigation.js 46c5059ce4adb9fc81ee045a5ef8bd74
+- sections/guam-page-hero.liquid 98ffd51c954421f9a795780522f7199e
+- snippets/card-product-bundle.liquid 1042666ca09954178f9abbd76c0ae798 (nuovo nella lista)
+
+Non risolvibile dal tema: banner cookie come LCP sulle collezioni (è il banner di Shopify, impostazione del negozio); costo dei Web Pixels (app del negozio, serve il sì di Chi); copie vecchie nel workspace (non si possono aggiornare né cancellare, innocue finché si legge prima il live).

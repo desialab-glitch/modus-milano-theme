@@ -91,3 +91,18 @@ Not edited because their workspace copy is older than live: footer, image-with-t
 Check: old :has vs new class, element by element, 17 pages x 390/1280: 12/12 identical. Also identical after FAQ clicks, AJAX filter, load more, mobile menu open.
 Live checksums: guam-layout.js dea0a0a4…, guam-navigation.js ff51ec32…, faq 2ee05dc2…, main-search d39cf58d…, mobile-navigation 5599f179…, products-bundle a9eab9fe…, mobile-main-menu d7de74ad…, product-recommendations 112c23fb…, recently-viewed 265d7554…, slideshow 6f77154d…, guam-article-product 32c28a4e….
 Batch 1 CSS-only (12 rules) computed-style test at 390: 17 states, 0 differences (run stopped there to test both batches together).
+
+## Prompt 1, step B (2026-12-08): CSS swap of the last 34 :has
+
+Theme commit f01f0b92, live checksum guam-epilogue.css f20a252d236135d3b819403721b58ce4. `:has(` 39 -> 5. Served CSS identical to the tested transform (only sourcemap comment differs).
+Replacements (same specificity each): active filter buttons `button:not(.guam-clear-all)`; card media box `div.relative.disable-effect:not(.bottom_atc):not(.x-highlight-icon)`; load more `div.flex.justify-center.items-center[id^=btn-pagination-]`; bundle card-info `div.card-info.pt-5` and `> div:is(.text-left,.price):not(p)`; thumbnails `:where([id^=x-product-thumbnail-])>div.flex`; cart totals `.flex[class=flex]`; breadcrumb `[role=navigation]:is(.x-block-breadcrumb,.block)`; cart header link `div.justify-end.items-center`; pagination li `li:nth-child(n):not([data-guam-none]):not(a)` (value is order:0, the default: computed styles unchanged); blog tags `div.flex-wrap.mt-7:not(a)`; sort bar `div.rounded-full[id=FacetsWrapperDesktop]` (x4); plus the classes of step A: guam-goal-prev, guam-atc-row, `.iwt-portrait .iwt-image`, guam-mc-empty, guam-card-slide, guam-faq-open, guam-footer-copy, guam-has-quiz (x4), grid `[id=items-grid]:is([class*=__product-grid],.guam-card-grid)`, guam-esaurito-host, guam-soldout-host, guam-slide-imgbox.
+Removed (could never match): branch `:is(ul,div):has(> li > .x-thumbnail)` (media-gallery has no li around thumbnails); rule `.card-product:has([class*="label-template"]:not(:empty)) .guam-badge{top:40px}` (class label-template exists nowhere in the theme).
+Equivalence: computed styles of all elements, 20 states x 1280 + 20 x 390 = 40 states, 0 differences.
+
+Exceptions kept (5):
+1. `.x-block-badges:not(:has(.x-badge-container))`: Eurus loads the badges later (x-intersect fetch), no stable hook for a class.
+2-3. `:is(div,span):has(> :is(.x-subheading,[class*=sub-heading-]):only-child)` (2 rules): generic across many Eurus sections.
+4-5. `#menu-level-1 > li:has(.menu-drawer.menu-opening) .icon-caret-mobile` (2 identical selectors; the 180deg one wins): state set by Alpine on click, mobile menu only.
+
+Perf, interleaved, same page today (recalc_ms, 1 run each, 5 pairs): CSS after cat3 (68 :has) 8323 / 8579 / 8014 / 8121 / 7729, median 8121; final CSS (5 :has) 2436 / 3529 / 2918 / 2708 / 2672, median 2708 (-67%).
+Official 3 runs: recalc_ms 2631 (baseline 9781, -73%, target < 4890 met), layout_ms 145, script_ms 1917, task_ms 8615 (baseline 16892, -49%).

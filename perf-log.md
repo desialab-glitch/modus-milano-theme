@@ -215,3 +215,9 @@ File cambiati l'08/12 (checksum live):
 
 Da provare a mano nell'anteprima: hover e focus da tastiera dei pulsanti; "Offerte" (hover e pagina Offerte); menu telefono (apertura, sottomenu, card arancione in fondo); carrello laterale (aggiungi, cambia quantità, codice sconto); banner cookie (Accetta e Declina, poi controllare che GTM parta); galleria prodotto su telefono; editor del tema (sezioni modificabili come prima).
 Il punteggio PageSpeed va rifatto da Chi nel suo Chrome dopo la pubblicazione; varia di diversi punti tra un lancio e l'altro.
+
+## Controllo finale, aggiunte (08/12 sera)
+- axe allargato (390/820/1280, 12 URL tra cui faq, best-seller, ricerca-e-risultati, search) sul tema salvato: trovato lo stesso difetto del quiz nel blocco verde "La nostra storia" di /pages/faq (#333333 su #073330, 1.08:1). Causa comune: la regola del grigio dei paragrafi non escludeva lo schema colore verde. Correzione generale: aggiunto .scheme3 alle eccezioni (oltre a [id$="__guam_quiz"]). Prova con CSS intercettato su 11 pagine a 1280: cambia solo quel blocco (3 elementi, da #333333 a #F5F6F2); nella home c'è uno .scheme3 trasparente e non cambia nulla. Checksum live guam-epilogue.css ee2fd28e0313189c95d6aa44d7f090dc.
+- Lista dei file cambiati verificata leggendo tutti i file del tema (updatedAt dal 07/12): sono esattamente i 18 file elencati sopra, tutti dell'08/12. Quelli delle 11:38 sono del prompt 1 (classi al posto dei :has, vedi sezione cat4/5). guam-epilogue.css ora ha checksum ee2fd28e0313189c95d6aa44d7f090dc.
+- Prompt 5: ho letto "Continua si" come scelta A; Chi non ha obiettato.
+- "Applica": Chi non vuole il contorno verde; il focus da tastiera resta invisibile (aperto).

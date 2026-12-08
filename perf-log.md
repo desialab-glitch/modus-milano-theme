@@ -128,3 +128,13 @@ Mobile 412 px, DPR 2.625, 4x CPU, medians of 3 (reqStart = LCP image request sta
 | article | 1253 / 676 | 1971 / 778 | 5084 / 2228 |
 | product (unchanged) | 571 / 711 | 1445 / 1336 | 3852 / 3828 |
 Sizes: mobile hero downloads 900w at DPR 2.6-3 (no larger file exists in srcset); fine.
+
+## Prompt 4 (2026-12-08): GTM delayed
+Live snippets/guam-gtm.liquid (c08aec02, loaded gtm.js immediately) differed from the theme_bash workspace copy (f1893371, an uncommitted 07/12 delayed version): rebuilt from LIVE, consent block untouched, loader IIFE replaced with the prompt's exact IIFE plus a Liquid comment (delay 0 = immediate). Theme commit d8fae9b1, live checksum a5b201b0972c571c00175ab96eecc516.
+Home, 412 mobile, 4x CPU, no network throttle:
+- before: gtm.js starts at ~0.7 s (before load). Blocking time (long tasks > 50 ms, up to load) 5004 / 5698 / 6632, median 5698.
+- after, no interaction: gtm.js at load + 3.92-3.95 s (3/3). Blocking to load 5130 / 3292 / 3624, median 3624 (noisy, load varies 7-10 s).
+- after, scroll 1 s after load: gtm.js at load + 1.04 s, i.e. right at the scroll.
+dataLayer keeps consent default first; gtm.js, gtm.dom, gtm.load replayed after the load.
+Cookie banner: Accept before GTM loads, Accept after GTM loads, Decline: banner closes, consent update reaches GTM (google_tag_data.ics analytics/ad = granted, granted, denied).
+For Teresa: visitors who leave before the first interaction or the 4 seconds are not counted in GTM based analytics.

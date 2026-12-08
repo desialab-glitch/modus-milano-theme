@@ -67,3 +67,10 @@ Perf medians: recalc_ms 5314 (baseline 9781, -46%), layout_ms 174, script_ms 174
 
 Discount-row selector `div.flex.border-solid:where(.pt-1.pb-1.pl-1.pr-1.border)` also matched the share-cart rows (same class combo). Narrowed to `div.flex.border-solid:where(label[for=x-cart-discount-field]+*,[x-show*=discount_field]>*)` (11 occurrences, same specificity). Commit fbc531e3, live checksum 84e46e9c0a540899c4fd9d8d23c464ef. Served CSS contains the new selector 11x, old combo 0x, `:has(` 41.
 Quick view (390/1280, xQuickView.load and showChooseOption): inputs rule 4/4 and h6 rule 3/3 identical old vs new.
+
+## Prompt 1, badge (2026-12-08)
+
+guam-navigation.js now adds `guam-badge-host` to the element that holds the Best seller badge (card media box and bundle image link, plus the bundle list when a badge cannot be moved). guam-epilogue.css: `.card-product :has(>.guam-badge)` -> `.card-product .guam-badge-host`, `.x-container-products-bundle :has(>.guam-badge)` -> `.x-container-products-bundle .guam-badge-host`. `:has(` 41 -> 39.
+Theme commit 7b24385f. Live checksums: guam-epilogue.css e6a084b0fd80480ab6d50ce82e97854e, guam-navigation.js ad31ebbc3ce6b48ea7ad1ae6497215d1. Served JS has the class 3x, served CSS 2x.
+Checks: node sets old vs new identical on 13 pages x 390/1280 plus cart drawer, AJAX filter, load more, quick view (34 states). Computed-style diff at 390: 0 differences on the 12 states reached. Without the script (before it runs) the badge positions are unchanged; only the bundle list loses position:relative in that instant, which moves nothing.
+Note: the class is not removed when a badge leaves a parent; today a badge only moves away from a parent that is already relative.

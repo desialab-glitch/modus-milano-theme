@@ -150,3 +150,10 @@ After (3 traces): guam-navigation.js forced 471 / 361 / 362 ms (x14-18; what rem
 Long tasks with guam-navigation.js: before 275, 306, 260 (inside 696) ms; after 116-189 ms.
 Official measure (3 runs, median; also includes prompt 3 and 4): recalc 2631 -> 2333 ms, layout 145 -> 132, script 1917 -> 1751, task 8615 -> 7801 (baseline at start of the day: recalc 9781, task 16892).
 Not ours and left as is: the longest task on home (1.5-2 s) is Shopify's Web Pixels Manager sandbox (/cdn/wpm/), i.e. the pixels installed in Settings > Customer events / apps; vendors.js (Eurus/Alpine) ~300-370 ms.
+
+## Galleria prodotto: salto delle miniature (08/12)
+- Causa: in snippets/media-gallery.liquid il blocco `<style>` che mette le miniature sotto la foto su mobile stava dopo tutto il markup della galleria (circa 33 KB più in basso nell'HTML). Con rete lenta il browser disegnava prima la galleria con il layout desktop (miniature in colonna, foto spostata a destra), poi arrivava lo stile e tutto saltava.
+- Fix: blocco `{% if is_product_page and quick_view != true %}<style>…</style>{% endif %}` spostato, identico, subito prima di `<div id="product-media-…">`. Nessun selettore cambiato.
+- Checksum live 97a93bfc… → 48d4c1c727aec117d23091e69b87ec04 (uguale al file salvato).
+- CLS (Moto G4, 4x CPU, 412 px): fango-braccia circa 0.46 → 0.0163 (4 run uguali); formula-tradizionale 0.0072 (3 run).
+- Geometria dopo il caricamento identica al tema live a 390 e 1280 (rail mobile y522 h64; rail desktop y170 h516 scrollTop 120, già così prima). Screenshot 390/820/1280 controllati.

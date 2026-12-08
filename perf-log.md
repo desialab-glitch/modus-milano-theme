@@ -106,3 +106,8 @@ Exceptions kept (5):
 
 Perf, interleaved, same page today (recalc_ms, 1 run each, 5 pairs): CSS after cat3 (68 :has) 8323 / 8579 / 8014 / 8121 / 7729, median 8121; final CSS (5 :has) 2436 / 3529 / 2918 / 2708 / 2672, median 2708 (-67%).
 Official 3 runs: recalc_ms 2631 (baseline 9781, -73%, target < 4890 met), layout_ms 145, script_ms 1917, task_ms 8615 (baseline 16892, -49%).
+
+## Prompt 1, final check (2026-12-08)
+Computed styles, CSS after cat3 (live.css, 68 :has) vs final CSS (5 :has), on the current DOM of the working theme. Pages: home (plus cart drawer, search, mobile menu and submenu, megamenu hover), every page handle (17), product templates default/fanghi/fanghi-fir/leggings-girovita/tourmaline, sold-out and bundle products, 20 collections incl. /collections/all and list-collections, cart, search, blog and article, 404, /password (store not locked: shows home). Widths 390, 820, 1280.
+Result: 158 states, 0 differences. /account/login is out of scope: it redirects to Shopify new customer accounts (not theme).
+None of the replaced selectors carries :hover, :focus or :active, so hover and focus rules are unchanged.

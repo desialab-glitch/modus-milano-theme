@@ -62,3 +62,8 @@ Flags checked against the old :has on 38 URLs (all pages, products of several te
 guam-epilogue.css: 6 `html:has(...)` -> `html.guam-has-page-hero:not(#_)` / `html.guam-has-page-content:not(#_)` (same specificity 1,1,1). `:has(` 47 -> 41. Commit dd4f6d57, live checksum 7652afb82281f96809b29bd5646cb859.
 Equivalence: 0 diffs in all states x 3 widths. Served CSS identical to tested.
 Perf medians: recalc_ms 5314 (baseline 9781, -46%), layout_ms 174, script_ms 1740, task_ms 10919 (baseline 16892). Note: DOM 4485 vs 4441, recalc_n 174 vs 137 (content changed in the meantime?).
+
+## Prompt 1, category 2 follow-up (2026-12-08)
+
+Discount-row selector `div.flex.border-solid:where(.pt-1.pb-1.pl-1.pr-1.border)` also matched the share-cart rows (same class combo). Narrowed to `div.flex.border-solid:where(label[for=x-cart-discount-field]+*,[x-show*=discount_field]>*)` (11 occurrences, same specificity). Commit fbc531e3, live checksum 84e46e9c0a540899c4fd9d8d23c464ef. Served CSS contains the new selector 11x, old combo 0x, `:has(` 41.
+Quick view (390/1280, xQuickView.load and showChooseOption): inputs rule 4/4 and h6 rule 3/3 identical old vs new.

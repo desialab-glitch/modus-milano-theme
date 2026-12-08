@@ -177,3 +177,41 @@ Not ours and left as is: the longest task on home (1.5-2 s) is Shopify's Web Pix
 - In attesa della scelta di Chi: "Offerte" A (testo #073330 con sottolineatura arancione, 12.68:1) o C (etichetta arancione con testo #073330, 5.57:1). Pulsante "Applica" del codice sconto: oggi nessun contorno quando ci si arriva con la tastiera; proposta contorno 2px #073330 staccato di 3px.
 - Scelta di Chi per "Offerte": resta arancione (#FF8300 su #F5F6F2, 2.28:1, sotto il minimo 4.5:1: PageSpeed continuerà a segnalarlo). Sottolineato in hover/focus da tastiera (c'era già) e ora anche quando si è nella pagina /collections/offerte: classe guam-on-offerte sul tag html (layout/theme.liquid, template collection con handle offerte) e una regola in guam-epilogue.css. Verificato a 1280 (header) e 390 (menu telefono). Checksum live: guam-epilogue.css 92c9ee8b8c1e9350b71d66a86aa7d549, layout/theme.liquid ef4af2894ff08b5c36005cbd351faa94.
 - "Applica" (codice sconto): Chi non vuole il contorno verde. Nessuna modifica.
+
+## FINAL CHECK (08/12)
+guam perf measure, home, mobile 412, CPU 4x, 3 lanci da 3 run (mediane dei lanci): 3115/2250/2290 recalc, 205/140/160 layout, 2446/1768/1765 script, 9880/7925/8034 task.
+Mediana finale: recalc_ms 2290, layout_ms 160, script_ms 1768, task_ms 8034.
+Baseline 07/12: recalc 9781, layout 234, script 2134, task 16892 → recalc -77%, layout -32%, script -17%, task -52%.
+
+Effetto per prompt:
+- Prompt 0: baseline e controllo sicurezza (tema 198084034886 UNPUBLISHED a ogni scrittura).
+- Prompt 1 (:has): recalc 9781 → 2631 ms, task 16892 → 8615. 218 stati identici al CSS originale.
+- Prompt 2 (reflow guam-navigation.js): reflow forzato circa 858 → 360 ms; con prompt 3 e 4 recalc 2631 → 2333, task 8615 → 7801.
+- Prompt 3 (immagine LCP): richiesta dell'immagine circa 1.3–2.0 s → 0.7–0.8 s; LCP home 6548 → 4884, la-storia 7060 → 5728, guida 4544 → 2488, articolo 5084 → 2228 (4G lenta).
+- Prompt 4 (GTM ritardato): gtm.js a load+3.9 s o al primo scroll; tempo bloccante fino al load 5698 → 3624 (rumoroso). Consent Mode invariato.
+- Galleria prodotto: CLS circa 0.46 → 0.016 (fango-braccia), 0.007 (formula tradizionale).
+- Prompt 5: solo misure, nessuna divisione del CSS (guadagno stimato 30–40 ms, rischio alto; scelta di Chi).
+- Prompt 6: testo quiz collezioni 1.09 → 12.68:1; "Offerte" resta arancione per scelta di Chi (2.28:1, PageSpeed lo segnalerà ancora); "Applica" invariato.
+
+File cambiati l'08/12 (checksum live):
+- layout/theme.liquid ef4af2894ff08b5c36005cbd351faa94
+- assets/guam-epilogue.css 92c9ee8b8c1e9350b71d66a86aa7d549
+- assets/guam-navigation.js d27d8258304c1126a3dc624128cdfd89
+- assets/guam-layout.js dea0a0a41f66af11641bca264de4c2d2
+- sections/faq.liquid 2ee05dc22d32fc902d497618a8595e0d
+- sections/guam-guida-apertura.liquid b548f9776cb6665f8ba8d2aaca7d58ae
+- sections/guam-page-hero.liquid 7a0dc6f54b9ded4e0a10294a797adb49
+- sections/main-article.liquid 0fe5a92e8b631b750c8e2d975334ae62
+- sections/main-search.liquid d39cf58d9042144aecf222e3342e2f22
+- sections/mobile-navigation.liquid 5599f179033f6a691d4adf488889cbba
+- sections/product-recommendations.liquid 112c23fb414f6f41207ea5f34ca0fc63
+- sections/products-bundle.liquid a9eab9fe9fd42f35eaf99962ff0080fc
+- sections/recently-viewed.liquid 265d7554017cf665f991961e6defd8af
+- sections/slideshow.liquid e86383661020ad8f78f44525997909a4
+- snippets/guam-article-product.liquid 32c28a4e9bb2c3f7caaf33b6be21739a
+- snippets/guam-gtm.liquid a5b201b0972c571c00175ab96eecc516
+- snippets/media-gallery.liquid 48d4c1c727aec117d23091e69b87ec04
+- snippets/mobile-main-menu.liquid d7de74ad6962e14be525d6211ed6ab0d
+
+Da provare a mano nell'anteprima: hover e focus da tastiera dei pulsanti; "Offerte" (hover e pagina Offerte); menu telefono (apertura, sottomenu, card arancione in fondo); carrello laterale (aggiungi, cambia quantità, codice sconto); banner cookie (Accetta e Declina, poi controllare che GTM parta); galleria prodotto su telefono; editor del tema (sezioni modificabili come prima).
+Il punteggio PageSpeed va rifatto da Chi nel suo Chrome dopo la pubblicazione; varia di diversi punti tra un lancio e l'altro.
